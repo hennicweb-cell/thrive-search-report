@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fundraising Manager — Candidate Report | Thrive</title>
+<style>
+  :root {
+    --navy: #0f2d35;
+    --teal: #1aacb0;
+    --offwhite: #e8eeee;
+    --light: #f5f9f9;
+    --green-bg: #eafaf1;
+    --green-fg: #1e8449;
+    --amber-bg: #fef9e7;
+    --amber-fg: #b7770d;
+    --red-bg: #fde8e8;
+    --red-fg: #c0392b;
+    --text: #1a1a1a;
+    --muted: #5a6a6e;
+    --border: #dde6e8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #fff; color: var(--text); font-size: 15px; line-height: 1.65; }
+
+  /* NAV */
+  nav { background: var(--navy); padding: 0 40px; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 200; }
+  .nav-brand { color: var(--teal); font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+  .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-links a { color: var(--offwhite); font-size: 12px; text-decoration: none; opacity: 0.7; padding: 4px 10px; border-radius: 3px; transition: all 0.2s; }
+  .nav-links a:hover { opacity: 1; background: rgba(255,255,255,0.1); }
+
+  /* HERO */
+  .hero { background: var(--navy); padding: 64px 40px 56px; }
+  .hero-inner { max-width: 1000px; margin: 0 auto; }
+  .hero-label { color: var(--teal); font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 16px; }
+  .hero h1 { color: #fff; font-size: 38px; font-weight: 700; line-height: 1.2; margin-bottom: 8px; }
+  .hero .sub { color: var(--offwhite); font-size: 17px; opacity: 0.8; margin-bottom: 32px; }
+  .hero-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; max-width: 800px; }
+  .stat { background: rgba(26,172,176,0.15); border: 1px solid rgba(26,172,176,0.3); border-radius: 8px; padding: 16px 20px; }
+  .stat .num { color: var(--teal); font-size: 28px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+  .stat .lbl { color: var(--offwhite); font-size: 12px; opacity: 0.8; }
+
+  /* MAIN */
+  main { max-width: 1000px; margin: 0 auto; padding: 48px 40px 100px; }
+  section { margin-bottom: 60px; }
+  .section-label { color: var(--teal); font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; padding-bottom: 12px; border-bottom: 2px solid var(--teal); margin-bottom: 28px; }
+
+  /* BLOCKS */
+  .block { border-radius: 6px; padding: 22px 26px; margin-bottom: 16px; }
+  .block.neutral { background: var(--light); border-left: 3px solid var(--teal); }
+  .block.amber { background: var(--amber-bg); border-left: 3px solid var(--amber-fg); }
+  .block.green { background: var(--green-bg); border-left: 3px solid var(--green-fg); }
+  .block h3 { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
+  .block p { font-size: 14px; margin-bottom: 8px; }
+  .block p:last-child { margin-bottom: 0; }
+  .block ul { padding-left: 20px; margin-top: 6px; }
+  .block ul li { font-size: 14px; margin-bottom: 5px; }
+
+  /* DISCLAIMER */
+  .disclaimer { background: var(--amber-bg); border: 1px solid #f0d060; border-radius: 8px; padding: 24px 28px; margin-bottom: 32px; }
+  .disclaimer h3 { color: var(--navy); font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+  .disclaimer p { font-size: 14px; color: var(--text); margin-bottom: 8px; }
+  .disclaimer p:last-child { margin-bottom: 0; }
+
+  /* SCORING TABLE */
+  .scoring-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 14px; }
+  .scoring-table th { background: var(--navy); color: #fff; padding: 10px 14px; text-align: left; font-size: 13px; }
+  .scoring-table td { padding: 9px 14px; border-bottom: 1px solid var(--border); }
+  .scoring-table tr:nth-child(even) td { background: var(--light); }
+  .scoring-table .wt { font-weight: 700; color: var(--teal); text-align: center; }
+  .scoring-table .rat { font-size: 13px; color: var(--muted); }
+
+  /* COMPETENCY QUESTIONS */
+  .q-card { background: var(--light); border-radius: 6px; padding: 18px 22px; margin-bottom: 14px; border-left: 3px solid var(--navy); }
+  .q-card .q-num { color: var(--teal); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .q-card .q-text { color: var(--navy); font-size: 15px; font-weight: 700; margin-bottom: 8px; font-style: italic; }
+  .q-card .q-why { font-size: 13px; color: var(--muted); }
+  .q-card .q-why strong { color: var(--text); }
+
+  /* CANDIDATE TABS */
+  .tab-nav { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 0; border-bottom: 2px solid var(--teal); }
+  .tab-btn { background: none; border: none; padding: 10px 18px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; border-radius: 6px 6px 0 0; transition: all 0.2s; font-family: Arial, sans-serif; }
+  .tab-btn:hover { background: var(--light); color: var(--navy); }
+  .tab-btn.active { background: var(--navy); color: #fff; }
+  .tab-panel { display: none; padding: 32px 0 0; }
+  .tab-panel.active { display: block; }
+
+  /* CANDIDATE HEADER */
+  .cand-header { background: var(--navy); border-radius: 8px; padding: 24px 28px; margin-bottom: 24px; display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+  .cand-name { color: #fff; font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+  .cand-role { color: var(--teal); font-size: 14px; }
+  .cand-score-box { background: rgba(26,172,176,0.2); border: 2px solid var(--teal); border-radius: 8px; padding: 12px 20px; text-align: center; min-width: 100px; }
+  .cand-score-box .score-num { color: var(--teal); font-size: 32px; font-weight: 700; line-height: 1; }
+  .cand-score-box .score-lbl { color: var(--offwhite); font-size: 11px; opacity: 0.8; margin-top: 2px; }
+
+  /* SCORE GRID */
+  .score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .score-grid table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .score-grid table th { background: var(--navy); color: #fff; padding: 8px 12px; text-align: left; font-size: 12px; }
+  .score-grid table td { padding: 7px 12px; border-bottom: 1px solid var(--border); }
+  .score-grid table tr:nth-child(even) td { background: var(--light); }
+  .score-num-cell { font-weight: 700; text-align: center; padding: 4px 8px; border-radius: 3px; }
+  .s-green { background: var(--green-bg); color: var(--green-fg); }
+  .s-amber { background: var(--amber-bg); color: var(--amber-fg); }
+  .s-red { background: var(--red-bg); color: var(--red-fg); }
+
+  /* CV BLOCK */
+  .cv-block { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 28px; margin-bottom: 20px; }
+  .cv-block h4 { color: var(--navy); font-size: 16px; font-weight: 700; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .cv-content { font-size: 13px; line-height: 1.7; white-space: pre-wrap; font-family: Arial, sans-serif; color: var(--text); }
+
+  /* ASSESSMENT NARRATIVE */
+  .narrative { background: var(--light); border-radius: 8px; padding: 24px 28px; margin-bottom: 20px; }
+  .narrative h4 { color: var(--teal); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+  .narrative p { font-size: 14px; margin-bottom: 10px; }
+  .narrative p:last-child { margin-bottom: 0; }
+
+  /* ACCORDION */
+  .acc-header { background: var(--light); border: 1px solid var(--border); border-radius: 6px; padding: 14px 18px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; transition: background 0.2s; }
+  .acc-header:hover { background: var(--offwhite); }
+  .acc-header h4 { font-size: 14px; font-weight: 700; color: var(--navy); margin: 0; }
+  .acc-header .acc-icon { color: var(--teal); font-size: 18px; font-weight: 700; transition: transform 0.2s; }
+  .acc-header.open .acc-icon { transform: rotate(45deg); }
+  .acc-body { display: none; background: #fff; border: 1px solid var(--border); border-top: none; border-radius: 0 0 6px 6px; padding: 18px 20px; margin-bottom: 4px; font-size: 13px; line-height: 1.7; }
+  .acc-body.open { display: block; }
+
+  /* EXPLORATION TABLE */
+  .explore-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .explore-table th { background: var(--navy); color: #fff; padding: 12px 14px; text-align: left; }
+  .explore-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .explore-table tr:nth-child(even) td { background: var(--light); }
+  .explore-table .cand-cell { font-weight: 700; color: var(--navy); white-space: nowrap; }
+  .explore-table ul { padding-left: 16px; margin: 0; }
+  .explore-table ul li { margin-bottom: 4px; }
+
+  /* RUNNING ORDER TABLE */
+  .order-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .order-table th { background: var(--navy); color: #fff; padding: 12px 16px; text-align: left; }
+  .order-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .order-table .rank { background: var(--navy); color: var(--teal); font-weight: 700; font-size: 18px; text-align: center; }
+  .score-badge { display: inline-block; padding: 4px 12px; border-radius: 4px; font-weight: 700; font-size: 15px; }
+  .score-70 { background: var(--green-bg); color: var(--green-fg); }
+  .score-65 { background: var(--amber-bg); color: var(--amber-fg); }
+
+  @media (max-width: 700px) {
+    nav { padding: 0 16px; }
+    .nav-links { display: none; }
+    main { padding: 24px 16px 60px; }
+    .hero { padding: 40px 16px; }
+    .hero h1 { font-size: 26px; }
+    .score-grid { grid-template-columns: 1fr; }
+    .cand-header { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-brand">Raise + Recruit</span>
+  <div class="nav-links">
+    <a href="#overview">Overview</a>
+    <a href="#framework">Assessment Framework</a>
+    <a href="#questions">Competency Questions</a>
+    <a href="#candidates">Candidates</a>
+    <a href="#exploration">Interview Guidance</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-label">Candidate Report</div>
+    <h1>Fundraising Manager</h1>
+    <div class="sub">Thrive (Community Council for Somerset) &nbsp;·&nbsp; June 2026</div>
+    <div class="hero-stats">
+      <div class="stat"><div class="num">163</div><div class="lbl">Candidates identified</div></div>
+      <div class="stat"><div class="num">35+</div><div class="lbl">Discovery calls</div></div>
+      <div class="stat"><div class="num">20</div><div class="lbl">First interviews</div></div>
+      <div class="stat"><div class="num">9</div><div class="lbl">Competency interviews</div></div>
+      <div class="stat"><div class="num">5</div><div class="lbl">Recommended for interview</div></div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+  <!-- OVERVIEW -->
+  <section id="overview">
+    <div class="section-label">Search Overview</div>
+    <div class="block neutral">
+      <h3>Search timeline</h3>
+      <p>Search opened: <strong>6 May 2026</strong> &nbsp;·&nbsp; Client interviews: <strong>18 June 2026</strong></p>
+    </div>
+    <div class="block neutral">
+      <h3>How the search was conducted</h3>
+      <p>A talent pool of 163 candidates was identified through proactive headhunting, sector network mapping, and targeted search across the charity fundraising community. This included direct outreach to IG specialists, community fundraisers and multi-discipline fundraising managers working across the South West and nationally.</p>
+      <p>Eleven candidates applied directly through CharityJobs. Following review of their applications against the brief, none were progressed to interview stage.</p>
+      <p>Over 35 discovery conversations were held with candidates identified through the search to assess initial suitability, motivation, and fit against the brief. From those, 20 candidates were invited to first interview and 9 progressed to competency interview. Five candidates are recommended for your consideration and are presented in this report.</p>
+    </div>
+  </section>
+
+  <!-- DISCLAIMER -->
+  <section id="framework">
+    <div class="section-label">Assessment Framework &amp; Important Notes</div>
+
+    <div class="disclaimer">
+      <h3>Please read before reviewing scores</h3>
+      <p>The assessments, scores and commentary in this report represent one recruiter's interpretation of each candidate's performance across CV review, first interview and structured competency interview. They are not a definitive assessment of any candidate's capability or potential.</p>
+      <p>Scores are based on specific evidence gathered through the recruitment process — including written application, responses to set interview questions, and structured competency interview responses. Candidates may perform differently in a face-to-face setting, under different conditions, or when responding to questions framed in a way that suits their natural communication style.</p>
+      <p>This report is intended as a guide to inform your own assessment at interview — not as a final verdict. The scores and commentary should prompt lines of enquiry, not close them down. The final assessment and hiring decision rests entirely with you.</p>
+    </div>
+
+    <div class="block neutral">
+      <h3>How scores are calculated</h3>
+      <p>Each candidate is assessed across nine dimensions, each carrying a different weighting based on the priorities of the brief. A score out of 10 is given for each dimension, multiplied by the weighting to produce a weighted score. Total scores are out of 100.</p>
+      <p>Scores draw on four sources of evidence: CV and written application, cover letter (where submitted), first interview, and structured competency interview. Interview evidence carries the heaviest weight. STAR format delivery is not scored — substance and capability are. Nerves are taken into account throughout.</p>
+    </div>
+
+    <table class="scoring-table">
+      <thead>
+        <tr><th>Dimension</th><th style="text-align:center">Weight</th><th>What it measures</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Passion, desire &amp; mission fit</strong></td><td class="wt">20%</td><td class="rat">Genuine connection to Thrive's cause and communities. Motivation to join this organisation specifically. Energy and commitment.</td></tr>
+        <tr><td><strong>Individual giving capability</strong></td><td class="wt">20%</td><td class="rat">Evidence of IG programme management, donor acquisition, stewardship and income growth.</td></tr>
+        <tr><td><strong>Donor acquisition thinking</strong></td><td class="wt">15%</td><td class="rat">Ability to think commercially about reaching new donors — channels, cost, ROI, business case framing.</td></tr>
+        <tr><td><strong>Community fundraising instinct &amp; strategy</strong></td><td class="wt">15%</td><td class="rat">Understanding of how to build a fundraising culture with non-fundraising staff. Village agent model comprehension.</td></tr>
+        <tr><td><strong>Learning agility &amp; breadth</strong></td><td class="wt">10%</td><td class="rat">Ability to pick up new disciplines quickly under pressure. Evidence of breadth across fundraising and related areas.</td></tr>
+        <tr><td><strong>Trusts &amp; foundations</strong></td><td class="wt">5%</td><td class="rat">Experience of grant writing, trust management and reporting. Honesty about gaps.</td></tr>
+        <tr><td><strong>Line management</strong></td><td class="wt">5%</td><td class="rat">Experience of managing and developing direct reports or teams.</td></tr>
+        <tr><td><strong>Geography &amp; commitment</strong></td><td class="wt">5%</td><td class="rat">Proximity to Taunton, connection to Somerset, and commitment signals.</td></tr>
+        <tr><td><strong>Overall interview evidence</strong></td><td class="wt">5%</td><td class="rat">Consistency, clarity and quality of delivery across both interview sessions.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- COMPETENCY QUESTIONS -->
+  <section id="questions">
+    <div class="section-label">Competency Interview Questions &amp; Rationale</div>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:20px;">The same eight questions were asked of all candidates in the same order. Questions were designed to test the specific capabilities identified as critical to success in this role.</p>
+
+    <div class="q-card">
+      <div class="q-num">Question 1 — Behavioural</div>
+      <div class="q-text">"Tell me about a time you built a fundraising culture within a group of people for whom fundraising wasn't their primary job. What did you do to make it stick?"</div>
+      <div class="q-why"><strong>Why we asked it:</strong> The FM will need to motivate and equip 70 village agents — paid staff whose primary job is community support — to become fundraising ambassadors. This question tests whether candidates have done this before, how they approach it, and whether they understand that making it stick requires sustained effort beyond a single briefing.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">Question 2 — Behavioural</div>
+      <div class="q-text">"Describe a time you built a fundraising income stream from very little. What did you prioritise first?"</div>
+      <div class="q-why"><strong>Why we asked it:</strong> Thrive is starting from a very low base on individual giving. The FM needs to build a programme largely from scratch. This question tests builder instinct, prioritisation logic, and whether candidates have genuinely created something from nothing — or simply managed what already existed.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">Question 3 — Behavioural</div>
+      <div class="q-text">"Give me an example of a time your genuine connection to a cause made a real difference to how you worked."</div>
+      <div class="q-why"><strong>Why we asked it:</strong> Thrive's frontline staff are deeply connected to the communities they serve. They will notice immediately whether a fundraiser genuinely cares. This question tests authentic cause connection — not values alignment on paper, but a moment where personal connection changed the quality of work.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">Question 4 — Behavioural</div>
+      <div class="q-text">"Tell me about a time you had to get competent in a fundraising area that wasn't your strongest. What did you actually deliver?"</div>
+      <div class="q-why"><strong>Why we asked it:</strong> The FM role spans individual giving, community fundraising, legacy, communications and potentially trusts. No candidate will arrive with equal depth across all. This question tests learning agility — specifically whether candidates can pick up a new discipline under real pressure and deliver a concrete outcome.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">Question 5 — Functional</div>
+      <div class="q-text">"You have no fixed acquisition budget and every spend needs a business case. What would your first paid acquisition proposal look like?"</div>
+      <div class="q-why"><strong>Why we asked it:</strong> Thrive's model requires the FM to propose and justify every significant spend to the Head of Development on ROI grounds. This question tests commercial discipline — whether candidates can construct a structured acquisition proposal with channel rationale, cost logic, projected response, and break-even assumptions.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">Question 6 — Functional</div>
+      <div class="q-text">"Thrive has an email list of a few thousand contacts who haven't consented to fundraising communications. How would you approach building a legitimate fundraising audience from that starting point?"</div>
+      <div class="q-why"><strong>Why we asked it:</strong> A specific operational challenge Thrive faces from day one. This question tests GDPR awareness, data governance thinking, and practical strategy for converting a service-communications list into a consented fundraising audience — while respecting the ethical constraint that current clients must not be fundraised from.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">Question 7 — Functional</div>
+      <div class="q-text">"Thrive has 100 community events happening this year, run by village agents — not by you. How would you use that activity to build a sustainable supporter base?"</div>
+      <div class="q-why"><strong>Why we asked it:</strong> This tests whether candidates understand the strategic enablement model — that the FM cannot be at 100 events and must instead design systems, toolkits and data capture mechanisms that make every event productive for supporter acquisition without their personal presence.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">Question 8 — Functional</div>
+      <div class="q-text">"How would you honestly describe your trusts and foundations experience and where would you need support?"</div>
+      <div class="q-why"><strong>Why we asked it:</strong> T&amp;F is a secondary but relevant income stream. The Head of Development has strong T&amp;F expertise and will scaffold this area. This question tests honesty and self-awareness rather than depth of experience — candidates who overclaim on T&amp;F are a concern; candidates who are honest about their level and can articulate what they need are a positive signal.</div>
+    </div>
+  </section>
+
+  <!-- CANDIDATES -->
+  <section id="candidates">
+    <div class="section-label">Recommended Candidates</div>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:24px;">Five candidates are recommended for your consideration. Click each tab to view their CV, cover letter (where submitted) and full assessment. Candidates are presented in score order.</p>
+
+    <!-- RUNNING ORDER -->
+    <table class="order-table" style="margin-bottom:32px;">
+      <thead><tr><th>#</th><th>Candidate</th><th>Score</th><th>Current role</th><th>Location</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="rank">1</td>
+          <td><strong>Chris Yong</strong></td>
+          <td><span class="score-badge score-70">72.0</span></td>
+          <td>Senior IG &amp; Legacy Marketing Officer, Hft (Bristol)</td>
+          <td>Bristol — schooled in Wells &amp; Bruton, Somerset</td>
+        </tr>
+        <tr>
+          <td class="rank">2</td>
+          <td><strong>Holly Reid</strong></td>
+          <td><span class="score-badge score-70">69.5</span></td>
+          <td>Fundraising Manager, Churches Housing Action Team</td>
+          <td>Wiveliscombe, Somerset</td>
+        </tr>
+        <tr>
+          <td class="rank">3</td>
+          <td><strong>Brad Caton-Garrett</strong></td>
+          <td><span class="score-badge score-65">69.0</span></td>
+          <td>Individual Giving Manager, Army Benevolent Fund</td>
+          <td>Exeter (relocated March 2026)</td>
+        </tr>
+        <tr>
+          <td class="rank">4</td>
+          <td><strong>Hannah Hunter</strong></td>
+          <td><span class="score-badge score-65">68.0</span></td>
+          <td>Outreach Manager, ECOE Advice</td>
+          <td>Exeter, Devon</td>
+        </tr>
+        <tr>
+          <td class="rank">5</td>
+          <td><strong>Matt Russo</strong></td>
+          <td><span class="score-badge score-65">67.5</span></td>
+          <td>Individual Giving Officer, RUHX Charity</td>
+          <td>Bath</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- TABS -->
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="showTab('chris')">Chris Yong</button>
+      <button class="tab-btn" onclick="showTab('holly')">Holly Reid</button>
+      <button class="tab-btn" onclick="showTab('brad')">Brad Caton-Garrett</button>
+      <button class="tab-btn" onclick="showTab('hannah')">Hannah Hunter</button>
+      <button class="tab-btn" onclick="showTab('matt')">Matt Russo</button>
+    </div>
+
+    <!-- ══════════════════ CHRIS ══════════════════ -->
+    <div class="tab-panel active" id="tab-chris">
+      <div class="cand-header">
+        <div>
+          <div class="cand-name">Chris Yong</div>
+          <div class="cand-role">Senior Individual Giving &amp; Legacy Marketing Officer · Hft (Bristol) · October 2018 – Present</div>
+        </div>
+        <div class="cand-score-box">
+          <div class="score-num">72.0</div>
+          <div class="score-lbl">Overall score</div>
+        </div>
+      </div>
+
+      <div class="score-grid">
+        <table>
+          <thead><tr><th>Dimension</th><th>Wt</th><th>Score</th><th>Weighted</th></tr></thead>
+          <tbody>
+            <tr><td>Passion, desire &amp; mission fit</td><td>20%</td><td><span class="score-num-cell s-green">8</span></td><td>16.0</td></tr>
+            <tr><td>Individual giving capability</td><td>20%</td><td><span class="score-num-cell s-green">8</span></td><td>16.0</td></tr>
+            <tr><td>Donor acquisition thinking</td><td>15%</td><td><span class="score-num-cell s-amber">7</span></td><td>10.5</td></tr>
+            <tr><td>Community instinct &amp; strategy</td><td>15%</td><td><span class="score-num-cell s-amber">7</span></td><td>10.5</td></tr>
+            <tr><td>Learning agility &amp; breadth</td><td>10%</td><td><span class="score-num-cell s-green">8</span></td><td>8.0</td></tr>
+          </tbody>
+        </table>
+        <table>
+          <thead><tr><th>Dimension</th><th>Wt</th><th>Score</th><th>Weighted</th></tr></thead>
+          <tbody>
+            <tr><td>Trusts &amp; foundations</td><td>5%</td><td><span class="score-num-cell s-amber">5</span></td><td>2.5</td></tr>
+            <tr><td>Line management</td><td>5%</td><td><span class="score-num-cell s-amber">6</span></td><td>3.0</td></tr>
+            <tr><td>Geography &amp; commitment</td><td>5%</td><td><span class="score-num-cell s-amber">6</span></td><td>3.0</td></tr>
+            <tr><td>Overall interview evidence</td><td>5%</td><td><span class="score-num-cell s-amber">5</span></td><td>2.5</td></tr>
+            <tr><td colspan="3"><strong>TOTAL</strong></td><td><strong>72.0</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="narrative">
+        <h4>Assessment Summary</h4>
+        <p>Chris is the most experienced individual giving and legacy programme manager in the field. He has managed Hft's IG and legacy programme — generating £1–1.2m annually — for nearly eight years, building the organisation's first digital legacy programme from scratch and stewarding over 140 pledgers. His career began in journalism and PR before moving into fundraising, giving him a communication depth that benefits supporter engagement and storytelling.</p>
+        <p>His passion for Thrive was the most clearly and consistently articulated of any candidate across both interviews. He described the role as "one of the most exciting job descriptions I've read in a while" and connected Thrive's model — hyperlocalism, village agents, preventative community work — to his own experience at Triodos Bank in his own language, not the job description's. His acquisition thinking in the first interview was Thrive-specific and strategic: local press advantage, Facebook geo-targeting, regular giving proposition strength for hyperlocal charities, and a sequenced build approach.</p>
+        <p>His first interview was the most intellectually engaged candidate performance in the process. His structured interview was more variable — his legacy administration crisis answer (self-directed training, £300k managed under pressure, four months of sustained delivery) was among the strongest in the process, while his acquisition business case answer required some support to develop fully. He performs at his best in conversation rather than under rigid formal questioning.</p>
+        <p>His Somerset schooling (Wells and Bruton) gives him genuine regional roots. No cover letter was submitted.</p>
+      </div>
+
+      <div class="acc-header" onclick="toggleAcc(this)"><h4>CV</h4><span class="acc-icon">+</span></div>
+      <div class="acc-body">
+        <div class="cv-content">Chris Yong | Bristol (UK) Based | 07791115164 | chris_yong@hotmail.co.uk
+
+Fundraising marketing specialist with 6+ years' experience leading Individual Giving and Legacy programmes generating £1m+ annually. Experienced in developing multi-channel campaigns, supporter journeys and data-led strategies to drive value. Currently accountable for end-to-end delivery of Hft's Individual Giving and Legacy marketing programme, with proven YoY growth in pledger acquisition and increased ROI on IG campaigns. Seeking to step into a strategic leadership role with budget and line management responsibility.
+
+EDUCATION
+BA Journalism Studies, 2:1 — University of Sheffield (Sep 2005 – June 2008)
+A Levels: English Literature B, Drama A, Media Studies B — Sexey's School, Bruton
+GCSEs: 11 passes — The Blue School, Wells
+
+EXPERIENCE
+
+Senior Individual Giving and Legacy Marketing Officer | Hft (Bristol) | October 2018 – Present
+· Lead strategy, planning and delivery of Hft's Individual Giving and Legacy fundraising programme, generating c.£1–1.2m annually
+· Develop and grow multi-channel campaigns across direct mail, digital, lottery and supporter stewardship communications
+· Built and evolved supporter journeys to strengthen donor engagement, retention and long-term supporter value
+· Delivered year-on-year growth in legacy pledgers through targeted acquisition and stewardship activity
+· Designed and launched Hft's first digital legacy fundraising programme
+· Managed stewardship of 140+ legacy pledgers through personalised communications
+· Produce and manage monthly supporter e-newsletters
+· Managed external agencies and suppliers to deliver fundraising campaigns within budget
+· Monitored campaign performance, budgeting and ROI
+
+Travel Expert | Trailfinders Bristol | Sep 2017 – Oct 2018
+Face-to-face and inbound telephone sales of luxury travel. Top of sales intake for the year.
+
+Communications and Content Officer | Triodos Bank Bristol | July 2015 – March 2017
+· Led Business Banking PR and Content strategy across Environment, Social and Farming sectors
+· Project managed Colour of Money customer magazine (40,000 Triodos Bank customers) as sole editor
+· Built strategic campaign plans through content marketing, media coverage, events and social media
+
+Communications Officer | Hft (Bristol) | May 2013 – July 2015
+· Supported six managers across internal and external communications, events, marketing, PR and digital
+· Led content for staff newsletter (1,800 staff, 2,000 people with learning disabilities)
+· Managed stakeholder communications plans for politicians, local authorities, media, families and commissioners
+
+Relationship Support Manager | Barclays | Oct 2011 – Oct 2012
+· Supported Director to develop and maintain client relationships; portfolio generating £3m+ income
+
+PR Assistant | Marcom PR Bath | Oct 2012 – May 2013 (volunteer)</div>
+      </div>
+
+      <div style="margin-top:4px;" class="acc-header" onclick="toggleAcc(this)"><h4>Cover Letter</h4><span class="acc-icon">+</span></div>
+      <div class="acc-body">
+        <div class="cv-content" style="color:var(--muted);font-style:italic;">No cover letter was submitted with this application.</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ HOLLY ══════════════════ -->
+    <div class="tab-panel" id="tab-holly">
+      <div class="cand-header">
+        <div>
+          <div class="cand-name">Holly Reid</div>
+          <div class="cand-role">Fundraising Manager · Churches Housing Action Team (CHAT) · April 2022 – Present</div>
+        </div>
+        <div class="cand-score-box">
+          <div class="score-num">69.5</div>
+          <div class="score-lbl">Overall score</div>
+        </div>
+      </div>
+
+      <div class="score-grid">
+        <table>
+          <thead><tr><th>Dimension</th><th>Wt</th><th>Score</th><th>Weighted</th></tr></thead>
+          <tbody>
+            <tr><td>Passion, desire &amp; mission fit</td><td>20%</td><td><span class="score-num-cell s-green">8</span></td><td>16.0</td></tr>
+            <tr><td>Individual giving capability</td><td>20%</td><td><span class="score-num-cell s-amber">6</span></td><td>12.0</td></tr>
+            <tr><td>Donor acquisition thinking</td><td>15%</td><td><span class="score-num-cell s-red">5</span></td><td>7.5</td></tr>
+            <tr><td>Community instinct &amp; strategy</td><td>15%</td><td><span class="score-num-cell s-amber">7</span></td><td>10.5</td></tr>
+            <tr><td>Learning agility &amp; breadth</td><td>10%</td><td><span class="score-num-cell s-green">8</span></td><td>8.0</td></tr>
+          </tbody>
+        </table>
+        <table>
+          <thead><tr><th>Dimension</th><th>Wt</th><th>Score</th><th>Weighted</th></tr></thead>
+          <tbody>
+            <tr><td>Trusts &amp; foundations</td><td>5%</td><td><span class="score-num-cell s-green">9</span></td><td>4.5</td></tr>
+            <tr><td>Line management</td><td>5%</td><td><span class="score-num-cell s-amber">6</span></td><td>3.0</td></tr>
+            <tr><td>Geography &amp; commitment</td><td>5%</td><td><span class="score-num-cell s-green">9</span></td><td>4.5</td></tr>
+            <tr><td>Overall interview evidence</td><td>5%</td><td><span class="score-num-cell s-amber">7</span></td><td>3.5</td></tr>
+            <tr><td colspan="3"><strong>TOTAL</strong></td><td><strong>69.5</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="narrative">
+        <h4>Assessment Summary</h4>
+        <p>Holly brings a combination of assets that no other candidate in this field can match. She is based in Wiveliscombe — 15 minutes from Taunton. She raised over £500,000 last year as the sole fundraiser at CHAT across trusts and foundations, individual giving, community fundraising and corporate partnerships. Her trust and foundations track record is the strongest in the field: National Lottery Community Fund, Garfield Weston Foundation, Global's Make Some Noise, multi-year grants, managed independently and end-to-end. She also recently selected, configured and migrated CHAT to Beacon CRM — the same system Thrive uses.</p>
+        <p>Her mission connection is specific, local and deeply held. She has only ever worked for causes she is genuinely connected to. She knows Somerset's voluntary sector and communities from nearly a decade of working within them, including direct work alongside village agents and talking cafes at Somerset Sight. Her cause connection was one of the strongest in the process — she knows her beneficiary statistics well enough to use them conversationally and believes them.</p>
+        <p>Her community fundraising instinct is grounded in current practice: she is actively building a fundraising culture with CHAT advisors who consider fundraising separate from their job, using daily briefings, financial transparency and sustained internal engagement. Her understanding of the village agent model — equipping agents with structure, stands, sign-ups and materials at events, rather than attending all events herself — was accurate and practical.</p>
+        <p>The dimension requiring the most development is cold donor acquisition mechanics. Her instinct is events-first and warm-audience focused, and commercial framing of acquisition proposals (cost, projected response, break-even) would benefit from further development. This is an area where support from the Head of Development would be valuable in year one.</p>
+      </div>
+
+      <div class="acc-header" onclick="toggleAcc(this)"><h4>CV</h4><span class="acc-icon">+</span></div>
+      <div class="acc-body">
+        <div class="cv-content">Holly Reid | Wiveliscombe, Somerset | 07581729527 | hollycsutton@hotmail.co.uk
+
+Experienced fundraising professional with over 10 years' experience in the charity sector, specialising in trust and grant fundraising, income generation, donor stewardship and event management. Currently working as Fundraising Manager at Churches Housing Action Team (CHAT), raising over £500,000 annually through trusts and foundations, individual giving, community fundraising and corporate partnerships. Experienced in securing high value and multi-year funding from organisations including The National Lottery Community Fund, Garfield Weston Foundation and Global's Make Some Noise.
+
+KEY SKILLS
+· Trust & Grant Fundraising
+· Income Generation & Fundraising Strategy
+· Donor Stewardship & Relationship Management
+· Community & Corporate Fundraising
+· Event Management & Project Delivery
+· CRM Systems & Database Management
+· Newsletter Production & Supporter Engagement
+· Leadership & Cross-Team Collaboration
+
+EMPLOYMENT HISTORY
+
+Fundraising Manager | Churches Housing Action Team (CHAT) | April 2022 – Present
+Consistently raised over £500,000 annually through trusts and foundations, individual giving, community fundraising and corporate partnerships.
+· Securing high value and multi-year funding including National Lottery Community Fund, Garfield Weston Foundation, Global's Make Some Noise
+· Managing trust and foundation applications from research through to reporting and stewardship
+· Planning and delivering fundraising campaigns, events and community initiatives
+· Producing monthly supporter newsletters and fundraising content
+· Leading implementation of new Beacon CRM system
+· Working collaboratively with senior leadership on organisational sustainability and growth
+
+Founder & Director | The Creative Planner Co | April 2019 – Present
+Founded and run a successful creative events business delivering large scale events for up to 130 attendees across the UK.
+
+Fundraising and Development Officer / Children & Family Support and Training Officer | Somerset Sight | June 2016 – April 2022
+· Organised fundraising events and community campaigns
+· Managed trust and grant fundraising activity
+· Recruited, trained and supported volunteers
+· Developed activities and support groups for children and families
+· Managed marketing, PR and website content
+· Produced a 30+ page magazine three times annually
+· Delivered training to volunteers and healthcare professionals
+
+Additional Employment
+Store Recruiter — Marks & Spencer | 2011 – 2016
+Marketing Assistant — The English Porch Company | 2015 – 2016
+
+QUALIFICATIONS
+Diploma in Business Management & E-Commerce
+NVQ Level 3 Youth Work
+10 GCSEs Grades B–D</div>
+      </div>
+
+      <div style="margin-top:4px;" class="acc-header" onclick="toggleAcc(this)"><h4>Cover Letter</h4><span class="acc-icon">+</span></div>
+      <div class="acc-body">
+        <div class="cv-content" style="color:var(--muted);font-style:italic;">No cover letter was submitted with this application.</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ BRAD ══════════════════ -->
+    <div class="tab-panel" id="tab-brad">
+      <div class="cand-header">
+        <div>
+          <div class="cand-name">Bradley Caton-Garrett</div>
+          <div class="cand-role">Individual Giving Manager · Army Benevolent Fund · January 2024 – Present</div>
+        </div>
+        <div class="cand-score-box">
+          <div class="score-num">69.0</div>
+          <div class="score-lbl">Overall score</div>
+        </div>
+      </div>
+
+      <div class="score-grid">
+        <table>
+          <thead><tr><th>Dimension</th><th>Wt</th><th>Score</th><th>Weighted</th></tr></thead>
+          <tbody>
+            <tr><td>Passion, desire &amp; mission fit</td><td>20%</td><td><span class="score-num-cell s-amber">7</span></td><td>14.0</td></tr>
+            <tr><td>Individual giving capability</td><td>20%</td><td><span class="score-num-cell s-green">8</span></td><td>16.0</td></tr>
+            <tr><td>Donor acquisition thinking</td><td>15%</td><td><span class="score-num-cell s-green">8</span></td><td>12.0</td></tr>
+            <tr><td>Community instinct &amp; strategy</td><td>15%</td><td><span class="score-num-cell s-red">5</span></td><td>7.5</td></tr>
+            <tr><td>Learning agility &amp; breadth</td><td>10%</td><td><span class="score-num-cell s-amber">7</span></td><td>7.0</td></tr>
+          </tbody>
+        </table>
+        <table>
+          <thead><tr><th>Dimension</th><th>Wt</th><th>Score</th><th>Weighted</th></tr></thead>
+          <tbody>
+            <tr><td>Trusts &amp; foundations</td><td>5%</td><td><span class="score-num-cell s-red">3</span></td><td>1.5</td></tr>
+            <tr><td>Line management</td><td>5%</td><td><span class="score-num-cell s-amber">7</span></td><td>3.5</td></tr>
+            <tr><td>Geography &amp; commitment</td><td>5%</td><td><span class="score-num-cell s-amber">6</span></td><td>3.0</td></tr>
+            <tr><td>Overall interview evidence</td><td>5%</td><td><span class="score-num-cell s-green">9</span></td><td>4.5</td></tr>
+            <tr><td colspan="3"><strong>TOTAL</strong></td><td><strong>69.0</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="narrative">
+        <h4>Assessment Summary</h4>
+        <p>Brad delivered the most consistent interview performance in the field. He answered every structured competency question directly, clearly and without prompting across 40 minutes — a level of composure and reliability that is itself a meaningful signal. He is focused solely on this role with no competing applications in progress.</p>
+        <p>His individual giving technical capability is broad and well-evidenced across eight years: face-to-face team management, direct mail, email, welcome journeys, attrition management, lottery launch, agency management. His acquisition business case thinking was the most commercially structured in the process — correctly framing early acquisition spend as volume before income, with ROI expectations set realistically and geographic targeting logic clearly articulated for Thrive's specific context.</p>
+        <p>His most revealing answer came on cause connection. He described an ABF beneficiary named John — a Northern Ireland Troubles veteran who found healing through art funded by a bursary — and how that encounter changed how he designed the subsequent appeal. He arranged to sit with John personally, built a richer campaign, and nearly doubled DM income. His articulation of the mechanism — that genuine connection changes how you write, how you design, how you collaborate — is precisely the quality relevant to Thrive's community fundraising model.</p>
+        <p>His management evidence is the strongest in the field: built an Air Ambulance face-to-face team from three to twelve people, managed two successive direct reports with meaningfully different styles at Help Musicians, adapting his approach for each. He relocated to Exeter in March 2026 and has no Somerset connection beyond geography. Community fundraising experience is limited and this is the area most worth exploring at interview.</p>
+      </div>
+
+      <div class="acc-header" onclick="toggleAcc(this)"><h4>CV</h4><span class="acc-icon">+</span></div>
+      <div class="acc-body">
+        <div class="cv-content">Bradley Caton-Garrett | Curriculum Vitae
+
+A fundraising professional with varied experience across Individual Giving income streams. Having worked across a range of media (including direct dialogue, direct marketing, email and social), and a range of causes, I am comfortable adapting my approach to different strategic aims. I believe the opportunity presented by the Fundraising Manager position at Thrive would allow me to build a fundraising programme which leans on the best practise I have learned, whilst simultaneously allowing for growth and development in both my own knowledge and the charity's fundraising capabilities.
+
+EMPLOYMENT HISTORY
+
+Individual Giving Manager | Army Benevolent Fund (ABF) | January 2024 – Present
+· Line management responsibility for Supporter Care Assistant
+· Oversaw delivery of warm and cold Direct Mail campaigns including Supporter Updates, cash appeals, and two raffles per year
+· Developed and enacted business plan for ABF Weekly Lottery (launched April 2026) across face-to-face, online organic, paid online, and print
+· Introduction and refinement of email welcome journey for new Regular Givers, resulting in increased retention at 6 and 12 month points
+· Development of exit journey for Regular Givers to maximise lifetime value
+· Managed F2F budget for three external agencies including quality control, mystery shopping and ongoing training
+
+Senior Fundraising Officer | Help Musicians | September 2022 – December 2023
+· Implemented new In-Memory Giving welcome journey to improve supporter retention
+· Line management of Fundraising Engagement Assistant
+· Instigated whole-process review of trading operation resulting in new supplier and cost reduction
+· Project managed Christmas Big Give campaign 2022 and 2023 — 28% YoY income increase in second year
+
+Fundraising Officer | Help Musicians | July 2021 – October 2022
+· Grew Direct Marketing programme in its infancy
+· Increased Response Rate from 3.17% to 4.21%; decreased cost per donor from £24.32 to £18.64; increased ROI from 2.05 to 2.21
+· Exceeded prior email campaign metrics: average Response Rate from 0.87% to 1.96%, income up over 100% per email
+· Led fundraising team on GDPR compliance
+
+Direct Marketing Executive (Acquisition) | Prostate Cancer UK | March 2020 – June 2021
+· Developed and delivered multi-channel acquisition programmes (face-to-face, digital, direct mail, telemarketing)
+· Managed day-to-day running of acquisition campaigns including key stakeholder liaison and campaign materials
+
+Individual Giving Coordinator | London's Air Ambulance Charity | September 2018 – March 2020
+· Recruited and managed internal team of face-to-face Regular Giving fundraisers
+· Assisted relationship management with three fundraising agencies
+
+Recruitment Consultant | Anson McCade | October 2017 – August 2018
+
+EDUCATION
+BSc Economics, Second Class — University of Surrey (2014–2017)
+4 A Levels (BBBC) — New College Swindon (2012–2014)</div>
+      </div>
+
+      <div style="margin-top:4px;" class="acc-header" onclick="toggleAcc(this)"><h4>Cover Letter</h4><span class="acc-icon">+</span></div>
+      <div class="acc-body">
+        <div class="cv-content">Dear Hiring Manager,
+
+I am writing this letter to support my application to the position of Fundraising Manager at Thrive.
+
+In researching this role I have considered the organisation and its values — compassion, honesty, and inclusivity — and believe they are reflected in my career so far.
+
+Additionally, the chance to build a fundraising programme almost from the ground up provides incredible scope for flexibility and testing and is a truly exciting opportunity which doesn't come around often. The times when I have enjoyed my work the most have been when I have a clear target and space in which to reach that goal, combining expertise, testing and refining to best achieve the aim set out before me. If I'm honest, 'status-quo' fundraising can bore me — a challenge like this seems to be the opposite of that.
+
+Combining both the values alignment and the chance to build, with the momentum provided by the centenary year, makes this a job which can motivate, drive, and educate me all in one.
+
+As an experienced Individual Giving fundraiser, I put a lot of stock into testing and data-driven approaches to fundraising. There is no cleaner indicator of success or failure in fundraising than cold, hard numbers, and to that end any activity needs to be closely monitored and measured. With that in mind, I am currently responsible for Regular Giving income at the Army Benevolent Fund (ABF) and in order to maintain income goals, I weekly report on a number of KPIs which allow me to tweak and refine our approach as we go. This includes regular conversations and training with face-to-face agency staff, changes to the welcome journey (including A/B testing, online and offline channels, and welcome calls) and updating senior management of any changes. With this approach I have succeeded in decreasing our no-show rate from 15% to 12% and decreased the attrition rate at both the key six and twelve month points.
+
+Working across different channels with different charities I know that no one approach can be relied upon, and so your fundraising should be as tailored as possible to the audience you are trying to reach. For example, when working on the Big Give campaign at Help Musicians, the project relied upon reaching five distinct audiences to achieve success: offline cash givers; our email subscriber list, including past beneficiaries; paid social media; major donors, and trusts & foundations. To ensure success, I combined my own expertise in my audiences with a willingness to listen and learn to what other teams knew about theirs. By working closely with the major donor and trusts fundraisers, we launched a campaign which exceeded targets by 22% in both years, despite a 27% increase in targeted income from the first to the second.
+
+Despite my love of datasets and numbers, I do not neglect the softer side of fundraising. Cultivating personal relationships is an important part of any job, even more so when working in small teams with expansive aims. Both internal and external relationships in my experience benefit greatly from honesty and transparency. One example of such collaboration would be in the set-up of the recently launched ABF Lottery. The project encompassed four internal teams (my own, data, finance, and marketing) and five different agencies at different points, all requiring clear guidelines, expectations and timeframes. Guiding the lottery to an effective start date was achieved through teamwork, a shared goal, and by convincing cross-charity colleagues that their contribution would directly benefit the charity.
+
+Having managed several staff (one at a time) over the last few years I have found that the best success comes when I can build a feeling of trust and security between my line report and I. At Help Musicians I managed two individuals in the same role. One was very similar to me, keen to work with numbers — for me, this was easy and the delegating of tasks was as well. After his internal promotion, his replacement was a different character, not as numbers driven but fantastic at engaging with supporters. Initially, I tried to treat her in the same way, but as I learnt it became apparent that I wasn't playing to her strengths. By tailoring her responsibilities she not only felt greater ownership with the role but thrived, and has also since been internally promoted.
+
+I truly believe that combining my skills and experience with the team at Thrive can help to achieve the charity's goals; initially, by increasing the unrestricted pipeline, and ultimately by spending that increased income on the communities that need our help. With good strategic planning followed up by robust practises, we can champion the fantastic work done on the ground, in particular the Village Agent programme, converting that into increased funds — hopefully, creating a virtuous circle where one encourages the other.
+
+Thank you for taking the time to consider my application, and for the work you already do.
+
+Kind regards,
+Brad Caton-Garrett</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ HANNAH ══════════════════ -->
+    <div class="tab-panel" id="tab-hannah">
+      <div class="cand-header">
+        <div>
+          <div class="cand-name">Hannah Hunter</div>
+          <div class="cand-role">Outreach Manager (Contractor) · ECOE Advice / Sustainable Community Solutions · 2025 – Present</div>
+        </div>
+        <div class="cand-score-box">
+          <div class="score-num">68.0</div>
+          <div class="score-lbl">Overall score</div>
+        </div>
+      </div>
+
+      <div class="score-grid">
+        <table>
+          <thead><tr><th>Dimension</th><th>Wt</th><th>Score</th><th>Weighted</th></tr></thead>
+          <tbody>
+            <tr><td>Passion, desire &amp; mission fit</td><td>20%</td><td><span class="score-num-cell s-amber">7</span></td><td>14.0</td></tr>
+            <tr><td>Individual giving capability</td><td>20%</td><td><span class="score-num-cell s-amber">6</span></td><td>12.0</td></tr>
+            <tr><td>Donor acquisition thinking</td><td>15%</td><td><span class="score-num-cell s-amber">6</span></td><td>9.0</td></tr>
+            <tr><td>Community instinct &amp; strategy</td><td>15%</td><td><span class="score-num-cell s-green">8</span></td><td>12.0</td></tr>
+            <tr><td>Learning agility &amp; breadth</td><td>10%</td><td><span class="score-num-cell s-green">8</span></td><td>8.0</td></tr>
+          </tbody>
+        </table>
+        <table>
+          <thead><tr><th>Dimension</th><th>Wt</th><th>Score</th><th>Weighted</th></tr></thead>
+          <tbody>
+            <tr><td>Trusts &amp; foundations</td><td>5%</td><td><span class="score-num-cell s-amber">6</span></td><td>3.0</td></tr>
+            <tr><td>Line management</td><td>5%</td><td><span class="score-num-cell s-amber">7</span></td><td>3.5</td></tr>
+            <tr><td>Geography &amp; commitment</td><td>5%</td><td><span class="score-num-cell s-amber">6</span></td><td>3.0</td></tr>
+            <tr><td>Overall interview evidence</td><td>5%</td><td><span class="score-num-cell s-amber">7</span></td><td>3.5</td></tr>
+            <tr><td colspan="3"><strong>TOTAL</strong></td><td><strong>68.0</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="narrative">
+        <h4>Assessment Summary</h4>
+        <p>Hannah brings over 20 years of fundraising experience spanning community fundraising, corporate partnerships, events, communications, grants, CRM, strategy, and team management — across six organisations in the UK and New Zealand. She has been the first fundraising manager at multiple organisations, building income programmes from scratch on several occasions. Her CV is the most broadly experienced in the field.</p>
+        <p>Her community fundraising instinct is the strongest of any candidate in this process. Her answer on building a fundraising culture with non-fundraising staff — identifying the willing individuals, workshopping within their working time, making it stick through regular check-ins and managing staff turnover — was the most practical, sustained and directly transferable response to that question across all candidates. Her current work at ECOE Advice — a fuel poverty charity supporting vulnerable households across Devon — is directly analogous to Thrive's beneficiary communities and gives her genuine credibility in this space.</p>
+        <p>Her cause connection is personal and specific. Her aunt died with hospice care two years before she joined Rowcroft Hospice; she ran a weekly ward visit during her lunch break to stay connected to the people being cared for. She applies the same principle at ECOE — accompanying advisors on home visits to see people's struggles firsthand. This staying-connected-to-the-cause approach is the kind of authentic fundraising practice that resonates with frontline staff.</p>
+        <p>Her breadth of experience across two decades and multiple countries is genuine and valuable in a role that requires a multi-disciplinary approach. She is based in Exeter and has been in the West Country since she was 20.</p>
+      </div>
+
+      <div class="acc-header" onclick="toggleAcc(this)"><h4>CV</h4><span class="acc-icon">+</span></div>
+      <div class="acc-body">
+        <div class="cv-content">Hannah Hunter | 07341028374 | Hannahhunter78@gmail.com | The Chancel, Church Road, St Thomas, Exeter, EX2 9AZ
+
+I'm a fundraising professional with over 20 years of experience in the charity sector, with a particular passion for business development and corporate engagement. I learnt my trade at Rowcroft Hospice in Torquay, since then I've worked in the UK and New Zealand — leading fundraising strategy, brokering corporate partnerships and building income from the ground up at a range of organisations. I'm now settled back in Devon and ready to bring that experience back to the South West in a permanent role.
+
+PROFESSIONAL EXPERIENCE
+
+Outreach Manager (Contractor) | ECOE Advice | 2025 – present
+Senior leadership role responsible for partnership development, income generation and community engagement within a fuel poverty charity supporting vulnerable households across Devon.
+· Lead development and delivery of the organisation's funding strategy across statutory and charitable sources
+· Build and manage strategic partnerships with local authorities, health providers, housing associations and community organisations
+· Develop and submit grant applications, funding bids and tender renewals
+· Line manage the Community Engagement Team and Marketing Coordinator
+· Oversee marketing and communications strategy
+· Sit on the Senior Management Team, contributing to organisational strategy and business planning
+
+Fundraising Manager | Kerikeri Retirement Village (charity) | NZ | 2023 – 2024
+First Fundraising Manager at the charity, responsible for researching, initiating and delivering a five-year fundraising strategy.
+· Developed systems, processes and a CRM from scratch
+· Secured corporate partnerships, grant funding and major donor relationships
+· Developed the 'Gift of Comfort' campaign engaging local and regional businesses
+· Managed a significant social research project on inclusion for older people informing a major capital bid
+· Sat on the Strategic Management Team and delivered board-level reporting
+Achievement: Exceeded Y1 income targets by $60k
+
+Freelance Fundraising & Communications Contracts | Various Clients, NZ & UK | 2013 – 2024
+Including:
+
+Alzheimers Northland NZ (2016–2022)
+First Fundraising Manager; designed and delivered comprehensive fundraising and communications strategy. Brokered corporate partnership with Northland Rugby. Developed 'Dare to Dive' with local skydiving company and radio presenters. Co-delivered Club Northland — a regional business lunch club. Built new website and installed donor database.
+Achievement: Consistent year-on-year income growth.
+
+Fundraising Manager | Dame Hannah Rogers Trust, UK | 2011 – 2013
+Managed all voluntary income and led a small fundraising team across two sites. Developed new appeals, increased activity across corporate, community and digital streams. Implemented fundraising database strategy.
+
+Community Fundraising Manager / Acting Fundraising & Comms Manager | Rowcroft Hospice, UK | 2005 – 2011
+Key role in growing the fundraising department from two to eight staff over six years.
+· Developed and managed the Corporate Fundraising department across Torbay and South Devon
+· Developed and managed the Events Fundraising department including the Big Midnight Walk (2,000+ participants)
+· Author of the bi-monthly hospice magazine
+Achievement: Grew community fundraising income from £106k to £361k per year.
+
+Assistant Theatres, Arts & Events Manager | Torbay Council, UK | 1999 – 2004
+Produced annual cross-disciplinary arts festivals. Secured multi-year Arts Council funding and corporate sponsorship.
+
+EDUCATION
+Graduate Diploma in Business — Massey University, NZ (2019–2021) — All A grades and one B
+HND Drama in the Community — University of Plymouth (1997–1999) — Merit and Distinction grades
+Certificate in Fundraising Practice — Institute of Fundraising (2011)
+
+COMMUNITY INVOLVEMENT
+Founder & Organiser — Nga Purapura Festival, Kaeo, NZ (2016–2023)
+Board Member — Whangaroa Health Services Trust (two-year term)</div>
+      </div>
+
+      <div style="margin-top:4px;" class="acc-header" onclick="toggleAcc(this)"><h4>Cover Letter</h4><span class="acc-icon">+</span></div>
+      <div class="acc-body">
+        <div class="cv-content" style="color:var(--muted);font-style:italic;">No cover letter was submitted with this application.</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ MATT ══════════════════ -->
+    <div class="tab-panel" id="tab-matt">
+      <div class="cand-header">
+        <div>
+          <div class="cand-name">Matteo (Matt) Russo</div>
+          <div class="cand-role">Individual Giving Officer · RUHX (Royal United Hospitals Bath Charity) · October 2023 – Present</div>
+        </div>
+        <div class="cand-score-box">
+          <div class="score-num">67.5</div>
+          <div class="score-lbl">Overall score</div>
+        </div>
+      </div>
+
+      <div class="score-grid">
+        <table>
+          <thead><tr><th>Dimension</th><th>Wt</th><th>Score</th><th>Weighted</th></tr></thead>
+          <tbody>
+            <tr><td>Passion, desire &amp; mission fit</td><td>20%</td><td><span class="score-num-cell s-amber">7</span></td><td>14.0</td></tr>
+            <tr><td>Individual giving capability</td><td>20%</td><td><span class="score-num-cell s-green">9</span></td><td>18.0</td></tr>
+            <tr><td>Donor acquisition thinking</td><td>15%</td><td><span class="score-num-cell s-amber">7</span></td><td>10.5</td></tr>
+            <tr><td>Community instinct &amp; strategy</td><td>15%</td><td><span class="score-num-cell s-amber">6</span></td><td>9.0</td></tr>
+            <tr><td>Learning agility &amp; breadth</td><td>10%</td><td><span class="score-num-cell s-amber">7</span></td><td>7.0</td></tr>
+          </tbody>
+        </table>
+        <table>
+          <thead><tr><th>Dimension</th><th>Wt</th><th>Score</th><th>Weighted</th></tr></thead>
+          <tbody>
+            <tr><td>Trusts &amp; foundations</td><td>5%</td><td><span class="score-num-cell s-red">3</span></td><td>1.5</td></tr>
+            <tr><td>Line management</td><td>5%</td><td><span class="score-num-cell s-red">5</span></td><td>2.5</td></tr>
+            <tr><td>Geography &amp; commitment</td><td>5%</td><td><span class="score-num-cell s-red">4</span></td><td>2.0</td></tr>
+            <tr><td>Overall interview evidence</td><td>5%</td><td><span class="score-num-cell s-amber">6</span></td><td>3.0</td></tr>
+            <tr><td colspan="3"><strong>TOTAL</strong></td><td><strong>67.5</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="narrative">
+        <h4>Assessment Summary</h4>
+        <p>Matt's individual giving build story at RUHX is the most directly transferable evidence in this field. He arrived at the Royal United Hospitals Bath Charity with a declining organic income stream and no individual giving infrastructure, and built a programme to over £500,000 annually across multiple streams: door drops (grown from £20,000 to £80,000), in-memory giving (from £50–60,000 to £150–200,000), a staff lottery doubled from near-zero, Facebook and Google advertising layered onto offline activity, and a personal network of over 30 funeral director relationships built for in-memory giving. He did this largely alone, using his design background to produce materials without agency dependency. This is the closest proof of concept in the field for what Thrive needs to build in year one.</p>
+        <p>His cover letter is the most personally grounded of any candidate: he has personally relied on local council services during a difficult period, lives in Somerset with his family, and understands from direct experience why accessible community support matters to people who are struggling. His learning instinct — evidenced in his structured interview by the urodynamics appeal, where he went directly to a patient and clinicians before designing the campaign — is exactly right for a role that requires understanding communities before designing campaigns for them.</p>
+        <p>His design and creative production skills are a practical asset for a small charity with limited marketing resource: he can produce campaign materials independently without agency cost or dependency. He also serves as a Trustee at the Museum of Bath, providing governance and stakeholder management experience alongside his day role.</p>
+        <p>The commute from Bath to Taunton and the associated commitment question is one worth exploring directly at interview, as is his vision for how he would approach the community and village agent dimension of the role.</p>
+      </div>
+
+      <div class="acc-header" onclick="toggleAcc(this)"><h4>CV</h4><span class="acc-icon">+</span></div>
+      <div class="acc-body">
+        <div class="cv-content">Matteo Russo | Bath | 07378616060 | matteo23russo@hotmail.com
+
+A graduate in Design, I have built my career in fundraising, marketing and public engagement within the charity sector. I develop campaigns that connect people to meaningful causes, combining creative storytelling with strategic planning and data insight. I am particularly committed to Bath and its future growth and identity.
+
+EXPERIENCE
+
+Individual Giving Officer | RUHX Charity | October 2023 – Present
+Manage all individual giving activity for RUHX, the official charity of the RUH Bath, delivering postal and digital campaigns that contribute to an annual income target of around £500k. Develop supporter stewardship journeys, coordinate multi-channel fundraising activity, and oversee regular giving and community lottery programmes. This role involves strategic planning, data-led targeting, and volunteer coordination.
+
+Partnerships Coordinator | RUHX Charity | May 2023 – October 2023
+Built and maintained relationships with corporate partners to secure sustained support. Worked with the wider development team to research and engage potential major donors, and organised high-profile donor events.
+
+Marketing & Relationships Manager | Crescente | April 2022 – May 2023
+Developed and managed stakeholder and brand partner relationships. Coordinated multi-channel marketing campaigns and oversaw CRM use to support lead generation.
+
+Creative & Digital Lead | Crescente | September 2020 – April 2022
+Led all marketing and content creation. Launched and grew the company's YouTube channel. Managed website maintenance, SEO activity, and digital advertising campaigns across Google, LinkedIn and Facebook.
+
+Various Design Roles & Internships | Jan 2017 – August 2020
+Multiple design agencies in Bath: editorial design, motion graphics, copywriting, photography, and branding.
+
+VOLUNTEERING
+Museum of Bath at Work — Director and Trustee (October 2025 – Present)
+Involved in shaping the Museum's strategic direction, strengthening public engagement and supporting partnerships.
+
+EDUCATION
+University of Plymouth — Graphic Communication with Typography (September 2016 – June 2019)
+
+SKILLS
+Direct Marketing · CRM Donor Management · Project Management · Online Advertising (Facebook, Google, Instagram, LinkedIn) · Adobe Creative Cloud (Photoshop, Illustrator, InDesign, Premiere Pro, After Effects) · Motion Graphics · Photography · WordPress · Full UK Driving Licence · English (Fluent) · Italian (Fluent) · French (Proficient)</div>
+      </div>
+
+      <div style="margin-top:4px;" class="acc-header" onclick="toggleAcc(this)"><h4>Cover Letter</h4><span class="acc-icon">+</span></div>
+      <div class="acc-body">
+        <div class="cv-content">Dear Thrive Team,
+
+I am writing to apply for the Fundraising Manager position at Thrive. My connection to this work is both professional and personal. Having worked in a hospital environment supporting vulnerable people, I have seen first-hand the importance of empathy, dignity, and timely community support. I have also personally relied on local council services during times of need, which has given me a real appreciation of how vital accessible, local support networks are when people are struggling. Combined with being rooted in Somerset, where I live with my family, this role feels especially meaningful to me as it reflects both my professional purpose and my personal connection to the communities Thrive serves.
+
+In my current role at RUHX Charity, I created and now lead the individual giving programme from the ground up. The organisation previously relied on a declining organic income stream, and I was brought in to develop something more structured and sustainable. Through a combination of campaigns, door drops, digital activity, events, and stewardship, I have grown income to over half a million and continue to scale it. I manage the full process end to end from concept and design through to delivery, analysis and stakeholder reporting, using skills across fundraising, marketing, project management and design. I am not someone who stays behind a desk; I actively engage with supporters, build relationships, and bring the organisation's work to life in the community.
+
+Alongside this, I serve as a Trustee at the Museum of Bath, where I oversee fundraising and marketing strategy. I also support the development of a rebrand to mark its 50-year milestone, working closely with stakeholders to shape direction, strengthen engagement, and ensure the organisation's story is clearly communicated.
+
+My experience in trusts and foundations comes through partnership and grant-focused work at RUHX, where I have identified prospects, supported bid development, and contributed to securing funding. This includes helping close a £100k gift from the Garfield Weston Foundation, as well as supporting long-term stewardship.
+
+My strength in storytelling and communication sits at the centre of my work. I have led our most successful campaigns by combining real patient stories with careful audience understanding, ensuring messaging is both emotionally resonant and strategically effective.
+
+I am deeply motivated by Thrive's mission. Somerset is home for me, and I care strongly about human connection, dignity and community support. I understand how important it is for people to know that help is available, and I am driven by the belief that fundraising should exist to make that connection possible.
+
+I am now looking to progress towards Head of Fundraising in the future, and I am particularly drawn to roles that offer breadth, autonomy and the opportunity to build something meaningful from the ground up.
+
+Thank you for considering my application.
+
+Yours sincerely,
+Matt</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPLORATION TABLE -->
+  <section id="exploration">
+    <div class="section-label">Interview Guidance — Areas for Exploration</div>
+    <div class="disclaimer" style="margin-bottom:24px;">
+      <p>The table below suggests areas worth exploring with each candidate at interview, based on the assessment conducted through the recruitment process. These are intended as prompts, not prescriptions. Candidates may address some of these areas proactively, or respond to them in ways that significantly alter the picture. The assessment is yours to make.</p>
+    </div>
+
+    <table class="explore-table">
+      <thead>
+        <tr>
+          <th style="width:160px">Candidate</th>
+          <th>Suggested areas for exploration</th>
+          <th>What to listen for</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="cand-cell">Chris Yong</td>
+          <td>
+            <ul>
+              <li>Personal connection to Thrive's beneficiaries — the people Thrive supports day-to-day in rural Somerset</li>
+              <li>How he would structure his first acquisition proposal — the commercial framing behind it</li>
+              <li>What has genuinely energised him across nearly eight years at Hft</li>
+              <li>His vision for the village agent relationship in year one</li>
+            </ul>
+          </td>
+          <td>Genuine personal cause connection rather than intellectual engagement with the model. Specific commercial thinking — cost, projected response, break-even. Energy and appetite after a long tenure at one organisation.</td>
+        </tr>
+        <tr>
+          <td class="cand-cell">Holly Reid</td>
+          <td>
+            <ul>
+              <li>How she would approach building the individual giving acquisition pipeline from a near-zero base</li>
+              <li>Her vision for what year one looks like operationally — where she would focus first</li>
+              <li>How she sees her creative business sitting alongside a full-time role at Thrive</li>
+              <li>Her experience working alongside village agents at Somerset Sight — what she learned</li>
+            </ul>
+          </td>
+          <td>Acquisition thinking with commercial structure — not just warm audiences and events. Clarity and commitment on the full-time nature of this role. Specific village agent experience from Somerset Sight as a foundation for the approach here.</td>
+        </tr>
+        <tr>
+          <td class="cand-cell">Brad Caton-Garrett</td>
+          <td>
+            <ul>
+              <li>How he thinks about building a fundraising culture with 70 village agents across Somerset</li>
+              <li>What draws him to Thrive's communities specifically — the people the organisation serves</li>
+              <li>How he would approach his first three months in the role</li>
+              <li>His connection to the South West and Somerset beyond the practical geography</li>
+            </ul>
+          </td>
+          <td>Community instinct and warmth toward the cause, not just fundraising mechanics. Whether his people-first thinking from managing F2F teams translates to the village agent context. Genuine rather than generic answers on motivation.</td>
+        </tr>
+        <tr>
+          <td class="cand-cell">Hannah Hunter</td>
+          <td>
+            <ul>
+              <li>How she would approach building the donor acquisition pipeline — the channels, sequencing and commercial logic</li>
+              <li>What a permanent role means to her after a period of contracting, and what she wants from the next chapter</li>
+              <li>How her ECOE experience — fuel poverty, vulnerable households — connects to what Thrive does</li>
+              <li>Her vision for the fundraising assistant relationship and how she would develop that person</li>
+            </ul>
+          </td>
+          <td>Acquisition thinking with cost and ROI framing. Genuine commitment to staying for several years and building something. Natural connection between ECOE's work and Thrive's communities. Management approach and ability to develop a capable existing team member.</td>
+        </tr>
+        <tr>
+          <td class="cand-cell">Matt Russo</td>
+          <td>
+            <ul>
+              <li>His commitment to and vision for the Somerset geography — the commute and the longer-term connection</li>
+              <li>How he would approach the village agent relationship and community fundraising culture-building</li>
+              <li>The personal connection to Thrive's cause — what community support has meant to him directly</li>
+              <li>How he sees the role evolving over two to three years</li>
+            </ul>
+          </td>
+          <td>A clear, confident and thought-through answer on geography — not a deflection. Specific thinking on the village agent model beyond the IG build story. The personal cause connection from his cover letter surfacing naturally in conversation. Genuine ambition for the role not just the opportunity.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    event.target.classList.add('active');
+  }
+  function toggleAcc(header) {
+    header.classList.toggle('open');
+    const body = header.nextElementSibling;
+    body.classList.toggle('open');
+  }
+</script>
+
+</body>
+</html>
